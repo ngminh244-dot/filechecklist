@@ -17,46 +17,81 @@
 <style>
 :root{
   --bg:#F6F7F9; --card:#FFFFFF; --ink:#1A1F2B; --sub:#6B7385; --line:#E6E9EF;
-  --acc:#2F5BD3; --acc-soft:#E8EEFC; --late:#C73A2E; --late-soft:#FCECEA; --ok:#2E8B57;
-  --r:12px;
+  --acc:#2F5BD3; --acc-soft:#E8EEFC; --late:#C73A2E; --ok:#2E8B57;
+  --r:12px; --ease:cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#10141C; --card:#181E29; --ink:#E7EAF0; --sub:#8D97AB; --line:#262E3D;
-    --acc:#7FA0FF; --acc-soft:#1E2A47; --late:#FF8B7F; --late-soft:#3A2023; --ok:#6CCB94; }
+    --acc:#7FA0FF; --acc-soft:#1E2A47; --late:#FF8B7F; --ok:#6CCB94; }
 }
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;overscroll-behavior-y:none}
 body{background:var(--bg);color:var(--ink);
   font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px 96px}
+.hidden{display:none!important}
 
-/* header */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;margin-top:calc(-1 * env(safe-area-inset-top));padding-top:calc(14px + env(safe-area-inset-top))}
+/* ===== intro + lock (one full-screen layer) ===== */
+.gate{position:fixed;inset:0;z-index:30;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:background .6s var(--ease),color .6s var(--ease),opacity .5s var(--ease),transform .6s var(--ease)}
+.gate.light{background:var(--bg);color:var(--ink)}
+.gate.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.mark{width:76px;height:76px;border-radius:22px;background:#fff;display:grid;place-items:center;
+  transform:scale(.6);opacity:0;animation:pop .7s var(--ease) .1s forwards;transition:transform .6s var(--ease),width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease),background .6s}
+.mark svg{width:44px;height:44px}
+.mark path{stroke:var(--acc);stroke-dasharray:40;stroke-dashoffset:40;animation:draw .55s var(--ease) .55s forwards}
+.gate.light .mark{width:56px;height:56px;border-radius:16px;background:var(--acc);transform:translateY(-6px)}
+.gate.light .mark svg{width:32px;height:32px}
+.gate.light .mark path{stroke:#fff}
+.word{margin-top:14px;font-size:17px;font-weight:700;letter-spacing:.01em;opacity:0;transform:translateY(8px);animation:rise .6s var(--ease) .75s forwards}
+@keyframes pop{to{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.pinbox{display:flex;flex-direction:column;align-items:center;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s var(--ease),opacity .4s var(--ease) .15s}
+.gate.light .pinbox{max-height:560px;opacity:1}
+.gate.light .word{display:none}
+.pmsg{font-size:15px;font-weight:600;margin-top:18px}
+.psub{font-size:12px;color:var(--sub);margin-top:4px;min-height:17px;text-align:center;padding:0 24px}
+.psub.err{color:var(--late)}
+.dots{display:flex;gap:14px;margin:22px 0 26px}
+.dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--sub);transition:background .15s,border-color .15s,transform .15s}
+.dots i.on{background:var(--acc);border-color:var(--acc);transform:scale(1.1)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:14px 22px}
+.pad button{width:68px;height:68px;border-radius:50%;border:0;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;font-size:24px;font-weight:400;cursor:pointer;transition:background .12s,transform .12s}
+.pad button:active{background:var(--acc-soft);transform:scale(.94)}
+.pad .ghost{background:none;box-shadow:none;font-size:13px;color:var(--sub)}
+.pad .ghost:active{background:none}
+
+/* ===== app ===== */
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 96px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:calc(-1 * env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) 0 10px}
 .row1{display:flex;align-items:center;gap:8px}
 .date{font-size:12px;color:var(--sub)}
-.title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:1px 0 0}
+.title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:1px}
 .menu-btn{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 1px var(--line) inset}
 .prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--sub)}
 .bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .8s var(--ease)}
 .tabs{display:flex;gap:4px;margin-top:10px;background:var(--card);border-radius:9px;padding:3px;box-shadow:0 0 0 1px var(--line) inset}
-.tabs button{flex:1;border:0;background:none;padding:6px 0;border-radius:7px;font-size:13px;font-weight:500;color:var(--sub);cursor:pointer}
+.tabs button{flex:1;border:0;background:none;padding:6px 0;border-radius:7px;font-size:13px;font-weight:500;color:var(--sub);cursor:pointer;transition:background .2s,color .2s}
 .tabs button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc);font-weight:600}
 
-/* sections */
 .sec{margin-top:16px}
-.sec h2{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sub);margin:0 0 6px 2px}
+.sec h2{display:flex;gap:6px;font-size:12px;font-weight:600;color:var(--sub);margin:0 0 6px 2px}
 .sec h2 .n{font-weight:500}
 .sec.late h2{color:var(--late)}
 .sec.today h2{color:var(--acc)}
 .list{background:var(--card);border-radius:var(--r);box-shadow:0 0 0 1px var(--line) inset;overflow:hidden}
-.item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;transition:opacity .3s}
 .item+.item{border-top:1px solid var(--line)}
-.chk{flex:none;width:20px;height:20px;margin-top:0;border-radius:50%;border:1.6px solid var(--sub);background:none;padding:0;cursor:pointer;display:grid;place-items:center}
-.chk svg{width:12px;height:12px;opacity:0}
+.chk{flex:none;width:20px;height:20px;border-radius:50%;border:1.6px solid var(--sub);background:none;padding:0;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.chk svg{width:12px;height:12px;opacity:0;transition:opacity .15s}
+.chk:active{transform:scale(.85)}
 .done .chk{background:var(--ok);border-color:var(--ok)}
 .done .chk svg{opacity:1}
 .body{flex:1;min-width:0;cursor:pointer}
@@ -66,13 +101,17 @@ button{font:inherit;color:inherit}
 .m .lt{color:var(--late);font-weight:500}
 .empty{padding:28px 12px;text-align:center;color:var(--sub);font-size:13px}
 
-/* fab */
+/* entrance: one orchestrated reveal when the app opens */
+.enter .top{animation:rise .5s var(--ease) both}
+.enter .sec{animation:rise .55s var(--ease) both;animation-delay:calc(.12s + var(--i) * .07s)}
+.enter .fab{animation:fabIn .5s var(--ease) .35s both}
+@keyframes fabIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:26px;line-height:1;box-shadow:0 4px 14px rgba(47,91,211,.35);cursor:pointer;z-index:6}
 
-/* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:560px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s var(--ease);max-width:560px;margin:0 auto;-webkit-user-select:text;user-select:text}
 .sheet.on{transform:none}
 .sheet h3{margin:0 0 12px;font-size:15px}
 .f{display:block;margin-bottom:10px}
@@ -84,28 +123,31 @@ button{font:inherit;color:inherit}
 .btn.p{background:var(--acc);color:#fff;box-shadow:none}
 .btn.d{color:var(--late);flex:0 0 auto;padding:11px 14px}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 2px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--line)}
-.mi:last-child{border-bottom:0}
+.mi:last-of-type{border-bottom:0}
 .mi small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);font-size:13px;padding:7px 12px;border-radius:9px;opacity:0;transition:opacity .2s,transform .3s var(--ease);pointer-events:none;z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* lock */
-.lock{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.lock h1{font-size:18px;margin:0 0 4px}
-.lock p{font-size:13px;color:var(--sub);margin:0 0 16px}
-.lock input{font-size:22px;letter-spacing:.4em;text-align:center;width:180px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.lock .err{color:var(--late);font-size:13px;min-height:18px;margin-top:8px}
-.lock .btn{margin-top:8px;width:180px;flex:none}
-.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:7px 12px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
-.toast.on{opacity:1}
-.hidden{display:none!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
-<div class="lock" id="lock">
-  <h1>Checklist</h1>
-  <p>Nhập mã PIN để mở</p>
-  <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Mã PIN">
-  <div class="err" id="pinErr"></div>
-  <button class="btn p" id="pinBtn">Mở</button>
+<div class="gate" id="gate">
+  <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <div class="word">Checklist</div>
+  <div class="pinbox">
+    <div class="pmsg" id="pmsg">Nhập mã PIN</div>
+    <div class="psub" id="psub"></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button class="ghost" data-k="cancel" id="pCancel"></button><button>0</button><button class="ghost" data-k="del" aria-label="Xoá">Xoá</button>
+    </div>
+  </div>
 </div>
 
 <div class="wrap hidden" id="app">
@@ -115,15 +157,15 @@ button{font:inherit;color:inherit}
       <button class="menu-btn" id="menuBtn" aria-label="Tùy chọn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
     <div class="prog"><span id="progTxt"></span><div class="bar"><i id="bar"></i></div></div>
-    <div class="tabs" role="tablist">
+    <div class="tabs">
       <button data-v="todo" aria-pressed="true">Chưa xong</button>
       <button data-v="done" aria-pressed="false">Đã xong</button>
       <button data-v="all" aria-pressed="false">Tất cả</button>
     </div>
   </div>
   <main id="main"></main>
+  <button class="fab" id="fab" aria-label="Thêm việc">+</button>
 </div>
-<button class="fab hidden" id="fab" aria-label="Thêm việc">+</button>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="edit" role="dialog" aria-modal="true">
@@ -135,70 +177,154 @@ button{font:inherit;color:inherit}
 </div>
 <div class="sheet" id="menu" role="dialog" aria-modal="true">
   <h3>Tùy chọn</h3>
+  <button class="mi" id="mPin">Đổi mã PIN<small>Đặt mã 6 số mới để mở app</small></button>
+  <button class="mi" id="mLock">Khoá ngay<small>App sẽ hỏi mã PIN khi mở lại</small></button>
   <button class="mi" id="mExport">Tải bản sao lưu<small>Lưu file .json để chuyển sang máy khác</small></button>
   <button class="mi" id="mImport">Nhập bản sao lưu<small>Thay danh sách hiện tại bằng file .json</small></button>
   <button class="mi" id="mClear">Xoá các việc đã xong<small>Dọn những việc đã tick</small></button>
-  <button class="mi" id="mReset">Khôi phục danh sách gốc<small>Lấy lại danh sách trong GitHub, bỏ mọi thay đổi trên máy</small></button>
+  <button class="mi" id="mReset">Khôi phục danh sách gốc<small>Bỏ mọi thay đổi trên máy, cần mã mở lần đầu</small></button>
   <input type="file" id="fileIn" accept="application/json,.json" class="hidden">
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const SEED = {"salt": "F8XBfLzbIg4nHovCOpBxug==", "iv": "M53yPzA6BLGe2HbC", "iter": 200000, "ct": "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"};
-const KEY = "checklist.v1";
+const VAULT = "checklist.vault", OLD = "checklist.v1", LOCK_AFTER = 5*60*1000;
 const $ = id => document.getElementById(id);
 const DAYS = ["CN","T2","T3","T4","T5","T6","T7"];
-let tasks = [], view = "todo", editing = null;
+let tasks = [], view = "todo", editing = null, key = null, salt = null, hiddenAt = 0;
 
-/* ---------- storage ---------- */
-function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({unlocked:true, tasks})); }catch(e){ toast("Không lưu được trên máy này"); } }
-
-/* ---------- crypto (PIN lock) ---------- */
+/* ---------- crypto ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function decrypt(pin){
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(SEED.salt), iterations:SEED.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
-  const buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(SEED.iv)}, key, b64(SEED.ct));
-  return JSON.parse(new TextDecoder().decode(buf));
+const tob64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+async function derive(pin, saltBytes, iter){
+  const base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:saltBytes, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function openBox(k, ivB64, ctB64){ return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(ivB64)}, k, b64(ctB64)))); }
+const ITER = 150000;
+function readVault(){ try{ return JSON.parse(localStorage.getItem(VAULT)); }catch(_){ return null; } }
+let saving = Promise.resolve();
+function save(){
+  if (!key) return;
+  const k = key, sl = salt, snapshot = JSON.stringify({tasks});
+  saving = saving.then(async ()=>{
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, enc.encode(snapshot));
+    localStorage.setItem(VAULT, JSON.stringify({v:1, salt:tob64(sl), iter:ITER, iv:tob64(iv), ct:tob64(ct)}));
+  }).catch(()=>toast("Không lưu được trên máy này"));
+}
+async function setPin(pin){ salt = crypto.getRandomValues(new Uint8Array(16)); key = await derive(pin, salt, ITER); save(); await saving; }
+
+/* ---------- PIN pad ---------- */
+let entry = "", onPin = null;
+function ask(msg, sub, handler, cancelLabel){
+  entry = ""; drawDots(); onPin = handler;
+  $("pmsg").textContent = msg; $("psub").textContent = sub || ""; $("psub").classList.remove("err");
+  $("pCancel").textContent = cancelLabel || ""; $("pCancel").style.visibility = cancelLabel ? "visible" : "hidden";
+}
+function drawDots(){ [...$("dots").children].forEach((d,i)=>d.classList.toggle("on", i < entry.length)); }
+function wrong(msg){
+  entry = ""; drawDots(); $("psub").textContent = msg; $("psub").classList.add("err");
+  const d = $("dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+  if (navigator.vibrate) navigator.vibrate(80);
+}
+let busy = false;
+$("pad").addEventListener("click", async e=>{
+  const b = e.target.closest("button"); if(!b || busy) return;
+  if (b.dataset.k === "del"){ entry = entry.slice(0,-1); drawDots(); return; }
+  if (b.dataset.k === "cancel"){ cancelGate && cancelGate(); return; }
+  if (entry.length >= 6) return;
+  entry += b.textContent; drawDots();
+  if (entry.length === 6){ busy = true; const p = entry; await new Promise(r=>setTimeout(r,120)); try{ await onPin(p); } finally{ busy = false; } }
+});
+document.addEventListener("keydown", e=>{
+  if ($("gate").classList.contains("hidden")) return;
+  if (/^\d$/.test(e.key)) [...$("pad").children].find(b=>b.textContent===e.key)?.click();
+  if (e.key === "Backspace") $("pad").querySelector('[data-k=del]').click();
+});
+
+/* ---------- gate flows ---------- */
+let cancelGate = null;
+function showGate(){ const g = $("gate"); g.classList.remove("hidden","out"); g.classList.add("light"); }
+function openApp(){
+  cancelGate = null;
+  const g = $("gate"), app = $("app");
+  app.classList.remove("hidden"); app.classList.add("enter"); render(true);
+  g.classList.add("out");
+  setTimeout(()=>{ g.classList.add("hidden"); g.classList.remove("out"); app.classList.remove("enter"); }, 900);
+}
+function lockNow(){ key = null; tasks = []; closeSheets(); $("app").classList.add("hidden"); showGate(); unlockFlow(); }
+
+function createPinFlow(after){
+  ask("Tạo mã PIN mới", "6 số, dùng để mở app mỗi lần", p1=>{
+    ask("Nhập lại mã PIN", "", async p2=>{
+      if (p1 !== p2){ wrong("Hai lần nhập chưa khớp, thử lại"); setTimeout(()=>createPinFlow(after), 700); return; }
+      await setPin(p1); after();
+    });
+  });
+}
+function firstRunFlow(){
+  ask("Nhập mã mở lần đầu", "Mã gồm 6 số được gửi kèm app", async p=>{
+    try{ const k = await derive(p, b64(SEED.salt), SEED.iter); const d = await openBox(k, SEED.iv, SEED.ct); tasks = d.tasks; }
+    catch(_){ wrong("Sai mã, thử lại"); return; }
+    createPinFlow(()=>{ openApp(); toast("Đã đặt mã PIN"); });
+  });
+}
+function unlockFlow(){
+  ask("Nhập mã PIN", "", async p=>{
+    const v = readVault();
+    try{ salt = b64(v.salt); key = await derive(p, salt, v.iter); tasks = (await openBox(key, v.iv, v.ct)).tasks; }
+    catch(_){ key = null; wrong("Sai mã PIN"); return; }
+    openApp();
+  });
 }
 
-/* ---------- dates ---------- */
-const pad = n => String(n).padStart(2,"0");
-const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function start(){
+  const v = readVault();
+  let old = null; try{ old = JSON.parse(localStorage.getItem(OLD)); }catch(_){}
+  setTimeout(()=>{
+    showGate();
+    if (v) unlockFlow();
+    else if (old && Array.isArray(old.tasks)){
+      tasks = old.tasks;
+      createPinFlow(()=>{ try{ localStorage.removeItem(OLD); }catch(_){} openApp(); toast("Đã đặt mã PIN"); });
+    } else firstRunFlow();
+  }, 1500);
+}
+
+/* ---------- dates / render ---------- */
+const pad2 = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
 const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
 const short = s => { const d = parse(s); return DAYS[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
 function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2200); }
 
-/* ---------- render ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-
 function itemHTML(t, today, showDate){
-  const late = !t.done && t.due < today;
-  let meta = [];
+  const late = !t.done && t.due < today, meta = [];
   if (showDate) meta.push(late ? '<span class="lt">'+esc(short(t.due))+'</span>' : esc(short(t.due)));
   if (t.note) meta.push(esc(t.note));
-  return '<div class="item'+(t.done?' done':'')+'" data-id="'+esc(t.id)+'">'+
-    '<button class="chk" aria-label="'+(t.done?'Bỏ tick':'Đánh dấu xong')+'">'+CHECK+'</button>'+
+  return '<div class="item'+(t.done?' done':'')+'" data-id="'+esc(t.id)+'"><button class="chk" aria-label="'+(t.done?'Bỏ tick':'Đánh dấu xong')+'">'+CHECK+'</button>'+
     '<div class="body"><div class="t">'+esc(t.title)+'</div>'+(meta.length?'<div class="m">'+meta.join(" · ")+'</div>':'')+'</div></div>';
 }
+let secIdx = 0;
 function section(cls, label, items, today, showDate){
   if (!items.length) return "";
-  return '<section class="sec '+cls+'"><h2>'+label+' <span class="n">'+items.length+'</span></h2><div class="list">'+
-    items.map(t => itemHTML(t, today, showDate)).join("")+'</div></section>';
+  return '<section class="sec '+cls+'" style="--i:'+(secIdx++)+'"><h2>'+label+' <span class="n">'+items.length+'</span></h2><div class="list">'+items.map(t=>itemHTML(t,today,showDate)).join("")+'</div></section>';
 }
-function render(){
+function render(fromZero){
   const now = new Date(), today = ymd(now);
   const wk = new Date(now); wk.setDate(wk.getDate()+7); const week = ymd(wk);
   $("today").textContent = ["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][now.getDay()]+", "+now.getDate()+"/"+(now.getMonth()+1)+"/"+now.getFullYear();
   const sorted = [...tasks].sort((a,b)=> a.due<b.due?-1:a.due>b.due?1:(a.order||0)-(b.order||0));
   const done = sorted.filter(t=>t.done), open = sorted.filter(t=>!t.done);
   $("progTxt").textContent = done.length+"/"+tasks.length+" xong";
-  $("bar").style.width = tasks.length ? (done.length/tasks.length*100)+"%" : "0";
-
-  let html = "";
+  const w = tasks.length ? (done.length/tasks.length*100)+"%" : "0";
+  if (fromZero){ $("bar").style.width = "0"; setTimeout(()=>$("bar").style.width = w, 350); } else $("bar").style.width = w;
+  secIdx = 0; let html = "";
   if (view === "todo"){
     html += section("late","Quá hạn", open.filter(t=>t.due<today), today, true);
     html += section("today","Hôm nay", open.filter(t=>t.due===today), today, false);
@@ -208,8 +334,8 @@ function render(){
   } else if (view === "done"){
     html = section("","Đã xong", [...done].reverse(), today, true) || '<div class="empty">Chưa có việc nào xong.</div>';
   } else {
-    const groups = new Map(); sorted.forEach(t=>{ if(!groups.has(t.due)) groups.set(t.due,[]); groups.get(t.due).push(t); });
-    groups.forEach((items,d)=> html += section(d===today?"today":"", short(d), items, today, false));
+    const g = new Map(); sorted.forEach(t=>{ if(!g.has(t.due)) g.set(t.due,[]); g.get(t.due).push(t); });
+    g.forEach((items,d)=> html += section(d===today?"today":"", short(d), items, today, false));
     if (!sorted.length) html = '<div class="empty">Danh sách trống. Bấm + để thêm việc.</div>';
   }
   $("main").innerHTML = html;
@@ -218,48 +344,58 @@ function render(){
 /* ---------- interactions ---------- */
 document.querySelector(".tabs").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
-  view = b.dataset.v;
-  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  view = b.dataset.v; document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x===b));
   render(); window.scrollTo(0,0);
 });
 $("main").addEventListener("click", e=>{
   const it = e.target.closest(".item"); if(!it) return;
   const t = tasks.find(x=>x.id===it.dataset.id); if(!t) return;
   if (e.target.closest(".chk")){
-    t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null;
-    save(); render();
+    t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; save();
+    if (view !== "all"){ it.classList.toggle("done", t.done); it.style.opacity = ".35"; setTimeout(render, 320); } else render();
     if (t.done) toast("Đã xong ✓");
   } else openEdit(t);
 });
-
 function openSheet(id){ $("scrim").classList.add("on"); $(id).classList.add("on"); }
 function closeSheets(){ $("scrim").classList.remove("on"); $("edit").classList.remove("on"); $("menu").classList.remove("on"); document.activeElement && document.activeElement.blur(); }
 $("scrim").onclick = closeSheets; $("fCancel").onclick = closeSheets;
-
 function openEdit(t){
   editing = t || null;
   $("editTitle").textContent = t ? "Sửa việc" : "Thêm việc";
-  $("fTitle").value = t ? t.title : "";
-  $("fDue").value = t ? t.due : ymd(new Date());
-  $("fNote").value = t ? (t.note||"") : "";
-  $("fDel").classList.toggle("hidden", !t);
-  openSheet("edit");
-  if (!t) setTimeout(()=>$("fTitle").focus(), 250);
+  $("fTitle").value = t ? t.title : ""; $("fDue").value = t ? t.due : ymd(new Date()); $("fNote").value = t ? (t.note||"") : "";
+  $("fDel").classList.toggle("hidden", !t); openSheet("edit");
+  if (!t) setTimeout(()=>$("fTitle").focus(), 300);
 }
 $("fab").onclick = () => openEdit(null);
 $("fSave").onclick = () => {
   const title = $("fTitle").value.trim(); if(!title){ $("fTitle").focus(); return; }
   const due = $("fDue").value || ymd(new Date()), note = $("fNote").value.trim();
-  if (editing){ Object.assign(editing, {title, due, note}); }
+  if (editing) Object.assign(editing, {title, due, note});
   else tasks.push({id:"n"+Date.now(), title, due, note, done:false, order:Date.now()});
   save(); render(); closeSheets(); toast(editing ? "Đã lưu" : "Đã thêm việc");
 };
-$("fDel").onclick = () => {
-  if (!editing || !confirm("Xoá việc này?")) return;
-  tasks = tasks.filter(t=>t!==editing); save(); render(); closeSheets(); toast("Đã xoá");
-};
+$("fDel").onclick = () => { if (!editing || !confirm("Xoá việc này?")) return; tasks = tasks.filter(t=>t!==editing); save(); render(); closeSheets(); toast("Đã xoá"); };
 
 $("menuBtn").onclick = () => openSheet("menu");
+$("mLock").onclick = lockNow;
+$("mPin").onclick = () => {
+  closeSheets(); const kept = tasks;
+  $("app").classList.add("hidden"); showGate();
+  const back = () => { $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); };
+  cancelGate = back;
+  const v = readVault();
+  ask("Nhập mã PIN hiện tại", "", async p=>{
+    try{ const k = await derive(p, b64(v.salt), v.iter); await openBox(k, v.iv, v.ct); }
+    catch(_){ wrong("Sai mã PIN"); return; }
+    const again = () => ask("Mã PIN mới", "6 số", p1=>{
+      ask("Nhập lại mã PIN mới", "", async p2=>{
+        if (p1 !== p2){ wrong("Chưa khớp, thử lại"); setTimeout(again, 700); return; }
+        tasks = kept; await setPin(p1); cancelGate = null; back(); toast("Đã đổi mã PIN");
+      }, "Huỷ");
+    }, "Huỷ");
+    again();
+  }, "Huỷ");
+};
 $("mExport").onclick = () => {
   const blob = new Blob([JSON.stringify({tasks},null,2)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "checklist-"+ymd(new Date())+".json"; a.click();
@@ -268,43 +404,27 @@ $("mExport").onclick = () => {
 $("mImport").onclick = () => $("fileIn").click();
 $("fileIn").onchange = async e => {
   const f = e.target.files[0]; if(!f) return;
-  try{ const d = JSON.parse(await f.text()); if(!Array.isArray(d.tasks)) throw 0;
-    tasks = d.tasks; save(); render(); toast("Đã nhập "+tasks.length+" việc");
-  }catch(_){ toast("File không đúng định dạng"); }
+  try{ const d = JSON.parse(await f.text()); if(!Array.isArray(d.tasks)) throw 0; tasks = d.tasks; save(); render(); toast("Đã nhập "+tasks.length+" việc"); }
+  catch(_){ toast("File không đúng định dạng"); }
   e.target.value = ""; closeSheets();
 };
 $("mClear").onclick = () => {
   const n = tasks.filter(t=>t.done).length; if(!n){ toast("Chưa có việc nào xong"); return; }
-  if(!confirm("Xoá "+n+" việc đã xong?")) return;
-  tasks = tasks.filter(t=>!t.done); save(); render(); closeSheets();
+  if(!confirm("Xoá "+n+" việc đã xong?")) return; tasks = tasks.filter(t=>!t.done); save(); render(); closeSheets();
 };
 $("mReset").onclick = () => {
-  if(!confirm("Bỏ mọi thay đổi trên máy và nhập lại mã PIN?")) return;
-  try{ localStorage.removeItem(KEY); }catch(_){}
-  location.reload();
+  if(!confirm("Bỏ mọi thay đổi trên máy? Bạn sẽ cần mã mở lần đầu và đặt lại PIN.")) return;
+  try{ localStorage.removeItem(VAULT); }catch(_){} location.reload();
 };
 
-/* ---------- unlock ---------- */
-async function tryPin(){
-  const pin = $("pin").value.trim(); if(!pin) return;
-  $("pinBtn").disabled = true;
-  try{ const d = await decrypt(pin); tasks = d.tasks; save(); start(); }
-  catch(_){ $("pinErr").textContent = "Sai mã PIN"; $("pin").value = ""; $("pin").focus(); }
-  $("pinBtn").disabled = false;
-}
-$("pinBtn").onclick = tryPin;
-$("pin").addEventListener("keydown", e=>{ if(e.key==="Enter") tryPin(); });
-
-function start(){
-  $("lock").classList.add("hidden"); $("app").classList.remove("hidden"); $("fab").classList.remove("hidden");
-  render();
-}
-const saved = load();
-if (saved && saved.unlocked && Array.isArray(saved.tasks)){ tasks = saved.tasks; start(); }
-else setTimeout(()=>$("pin").focus(), 300);
-
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && !$("app").classList.contains("hidden")) render(); });
+/* auto-lock after 5 minutes in background */
+document.addEventListener("visibilitychange", ()=>{
+  if (document.hidden){ hiddenAt = Date.now(); return; }
+  if (key && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) lockNow();
+  else if (key) render();
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+start();
 </script>
 </body>
 </html>
